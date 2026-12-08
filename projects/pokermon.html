@@ -110,16 +110,36 @@
     .result-title { font-size: 1.1rem; font-weight: 800; color: #fbbf24; }
     .result-sub { font-size: 0.85rem; color: #cbd5e1; }
 
-    ul.threats { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    ul.threats { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
     ul.threats li {
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 10px;
       font-size: 0.82rem;
       color: #cbd5e1;
     }
-    ul.threats li strong { color: #38bdf8; display: block; margin-bottom: 1px; }
+    ul.threats li strong { color: #38bdf8; display: block; margin-bottom: 2px; font-size: 0.9rem; }
+
+    /* Example Cards inside What Beats It */
+    .example-cards {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .ex-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      min-width: 36px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+    .ex-card.red { color: #dc2626; }
+
     .royal-win {
       background: rgba(245, 158, 11, 0.15);
       border: 1px solid #f59e0b;
