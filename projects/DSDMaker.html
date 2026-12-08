@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSD Maker</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eef1f5;
+    padding: 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 1px solid #dcdfe6;
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid #ebeef5;
+    font-weight: 600;
+    font-size: 15px;
+    color: #1f2937;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-body {
+    padding: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    color: #374151;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .status {
+    margin-top: 10px;
+    font-size: 13px;
+    min-height: 18px;
+  }
+
+  .status.error { color: #dc2626; }
+  .status.success { color: #16a34a; font-weight: 500; }
+
+  .card-footer {
+    background-color: #f3f3f3;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    padding: 7px 18px;
+    font-size: 14px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #1f2937;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  button:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  button.primary {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  button.primary:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <span>DSD Maker</span>
+  </div>
+
+  <div class="card-body">
+    <label for="dwgInput">Right-click on a .dwg file, select "Copy as path", and paste here:</label>
+    <input type="text" id="dwgInput" placeholder='e.g., "C:\Projects\FloorPlan.dwg"' autofocus>
+    <div id="statusMsg" class="status"></div>
+  </div>
+
+  <div class="card-footer">
+    <button type="button" id="btnClear">Clear</button>
+    <div class="btn-group">
+      <button type="button" id="btnGenerate" class="primary">Generate</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dwgInput = document.getElementById("dwgInput");
+  const statusMsg = document.getElementById("statusMsg");
+  const btnClear = document.getElementById("btnClear");
+  const btnGenerate = document.getElementById("btnGenerate");
+
+  function setStatus(message, type = "") {
+    statusMsg.textContent = message;
+    statusMsg.className = "status " + type;
+  }
+
+  btnClear.addEventListener("click", () => {
+    dwgInput.value = "";
+    setStatus("");
+    dwgInput.focus();
+  });
+
+  dwgInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      btnGenerate.click();
+    }
+  });
+
+  btnGenerate.addEventListener("click", async () => {
+    const raw = dwgInput.value.trim().replace(/^"+|"+$/g, "");
+
+    if (!raw) {
+      setStatus("Please paste a .dwg file path before generating.", "error");
+      dwgInput.focus();
+      return;
+    }
+
+    const lastSlash = Math.max(raw.lastIndexOf("\\"), raw.lastIndexOf("/"));
+    if (lastSlash === -1 || !raw.toLowerCase().endsWith(".dwg")) {
+      setStatus("Please enter a valid full path to a .dwg file.", "error");
+      dwgInput.focus();
+      return;
+    }
+
+    const folderNoSlash = raw.substring(0, lastSlash);
+    const folderWithSlash = folderNoSlash + "\\";
+    const fileFullName = raw.substring(lastSlash + 1);
+    const fileNameNoExt = fileFullName.substring(0, fileFullName.length - 4);
+    const dsdFileName = fileNameNoExt + ".dsd";
+
+    const lines = [];
+    lines.push("[DWF6Version]");
+    lines.push("Ver=1");
+    lines.push("[DWF6MinorVersion]");
+    lines.push("MinorVer=1");
+
+    for (let i = 1; i <= 30; i++) {
+      const num = String(i).padStart(3, "0");
+      lines.push(`[DWF6Sheet:${num}]`);
+      lines.push(`DWG=${raw}`);
+      lines.push("Layout=000");
+      lines.push(`Setup=${num}`);
+      lines.push(`OriginalSheetPath=${raw}`);
+      lines.push("Has Plot Port=0");
+      lines.push("Has3DDWF=0");
+    }
+
+    lines.push("[Target]");
+    lines.push("Type=6");
+    lines.push(`DWF=${folderNoSlash}\\${fileNameNoExt}.pdf`);
+    lines.push(`OUT=${folderWithSlash}`);
+    lines.push("PWD=");
+    lines.push("[MRU Sheet List]");
+    lines.push("MRU=1");
+    lines.push("");
+    lines.push("[PdfOptions]");
+    lines.push("IncludeHyperlinks=FALSE");
+    lines.push("CreateBookmarks=FALSE");
+    lines.push("CaptureFontsInDrawing=FALSE");
+    lines.push("ConvertTextToGeometry=FALSE");
+    lines.push("VectorResolution=1200");
+    lines.push("RasterResolution=400");
+    lines.push("[AutoCAD Block Data]");
+    lines.push("IncludeBlockInfo=0");
+    lines.push("BlockTmplFilePath=");
+    lines.push("[SheetSet Properties]");
+    lines.push("IsSheetSet=FALSE");
+    lines.push("IsHomogeneous=FALSE");
+    lines.push("SheetSet Name=");
+    lines.push("NoOfCopies=1");
+    lines.push("PlotStampOn=FALSE");
+    lines.push("ViewFile=FALSE");
+    lines.push("JobID=0");
+    lines.push("SelectionSetName=");
+    lines.push("AcadProfile=<<ACADMPP>>");
+    lines.push("CategoryName=");
+    lines.push("LogFilePath=");
+    lines.push("IncludeLayer=TRUE");
+    lines.push("LineMerge=FALSE");
+    lines.push("CurrentPrecision=");
+    lines.push("PromptForDwfName=TRUE");
+    lines.push("PwdProtectPublishedDWF=FALSE");
+    lines.push("PromptForPwd=FALSE");
+    lines.push("RepublishingMarkups=FALSE");
+    lines.push("PublishSheetSetMetadata=FALSE");
+    lines.push("PublishSheetMetadata=FALSE");
+    lines.push("3DDWFOptions=0 1");
+
+    const dsdContent = lines.join("\r\n");
+
+    // Prompt user to choose target folder (works over http://localhost or https://)
+    if (window.showDirectoryPicker) {
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        const fileHandle = await dirHandle.getFileHandle(dsdFileName, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(dsdContent);
+        await writable.close();
+
+        setStatus("dsd file generated", "success");
+        dwgInput.focus();
+        dwgInput.select();
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return; // User cancelled folder picker
+        // If blocked on file:// protocol, fall through to standard download
+      }
+    }
+
+    // Standard download fallback (uses browser's "Ask where to save" setting if enabled)
+    const blob = new Blob([dsdContent], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = dsdFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    setStatus("dsd file generated", "success");
+    dwgInput.focus();
+    dwgInput.select();
+  });
+</script>
+
+</body>
+</html>
