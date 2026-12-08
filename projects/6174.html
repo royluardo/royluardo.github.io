@@ -8,7 +8,8 @@
     font-family: Tahoma, sans-serif;
     background-color: #eef1f5;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     padding: 40px 15px;
     margin: 0;
   }
@@ -71,6 +72,18 @@
     line-height: 1.6;
     color: #222;
   }
+  .info-link {
+    margin-top: 16px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .info-link a {
+    color: #2563eb;
+    text-decoration: none;
+  }
+  .info-link a:hover {
+    text-decoration: underline;
+  }
 </style>
 <title>6174 | Roy Luardo</title>
 </head>
@@ -86,6 +99,12 @@
     </div>
   </form>
   <div id="result"></div>
+</div>
+
+<div class="info-link">
+  <a href="https://wikipedia.org" target="_blank" rel="noopener noreferrer">
+    Learn about 6174 (Kaprekar's Constant) &amp; its history &rarr;
+  </a>
 </div>
 
 <script>
