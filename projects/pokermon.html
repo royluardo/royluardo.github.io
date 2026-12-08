@@ -106,7 +106,6 @@
       border-left: 4px solid #f59e0b;
       border-radius: 8px;
       padding: 10px 12px;
-      margin-bottom: 10px;
     }
     .result-title { font-size: 1.1rem; font-weight: 800; color: #fbbf24; }
     .result-sub { font-size: 0.85rem; color: #cbd5e1; }
@@ -159,10 +158,10 @@
   </style>
 </head>
 <body>
-<header>
-  <h1>POKERMON</h1>
-  <p>Tap cards to build a hand or deal randomly.</p>
-</header>
+  <header>
+    <h1>POKERMON</h1>
+    <p>Tap cards to build a hand or deal randomly.</p>
+  </header>
 
   <div class="table">
     <div class="row" id="handSlots"></div>
@@ -173,8 +172,13 @@
   </div>
 
   <div class="panel">
-    <h2>Hand Evaluation &amp; What Beats It</h2>
-    <div id="output"></div>
+    <h2>Generated Hand</h2>
+    <div id="handOutput"></div>
+  </div>
+
+  <div class="panel">
+    <h2>What Beats It</h2>
+    <div id="beatsOutput"></div>
   </div>
 
   <div class="panel">
