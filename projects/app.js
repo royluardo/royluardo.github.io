@@ -108,24 +108,30 @@ function render() {
     deck.appendChild(row);
   });
 
-  const out = document.getElementById('output');
+  const handOut = document.getElementById('handOutput');
+  const beatsOut = document.getElementById('beatsOutput');
+
   if (hand.length < 5) {
-    out.innerHTML = '<p style="color:#94a3b8;">Select <strong>' + (5 - hand.length) + '</strong> more card(s) from the deck.</p>';
+    const left = 5 - hand.length;
+    handOut.innerHTML = '<p style="margin:0;color:#94a3b8;font-size:0.85rem;">Select <strong>' + left + '</strong> more card(s) from the deck.</p>';
+    beatsOut.innerHTML = '<p style="margin:0;color:#94a3b8;font-size:0.85rem;">Complete a 5-card hand to see what beats it.</p>';
     return;
   }
+
   const res = evaluate(hand);
-  let html = '<div class="result"><div class="result-title">' + res.name + '</div><div class="result-sub">' + res.info + '</div></div>';
+  handOut.innerHTML = '<div class="result"><div class="result-title">' + res.name + '</div><div class="result-sub">' + res.info + '</div></div>';
+
   if (res.t === 9) {
-    html += '<div class="royal-win">Nothing beats a Royal Flush. It is the highest possible hand in poker.</div>';
+    beatsOut.innerHTML = '<div class="royal-win">Nothing beats a Royal Flush. It is the highest possible hand in poker.</div>';
   } else {
-    html += '<ul class="threats">';
+    let html = '<ul class="threats">';
     if (res.same) html += '<li><strong>Stronger ' + res.name + '</strong>' + res.same + '</li>';
     TIERS.filter(x => x.t > res.t).forEach(x => {
       html += '<li><strong>' + x.name + '</strong>' + x.desc + '</li>';
     });
     html += '</ul>';
+    beatsOut.innerHTML = html;
   }
-  out.innerHTML = html;
 }
 
 function deal() {
