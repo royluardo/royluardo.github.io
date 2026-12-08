@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>POKERMON</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23fff' stroke='%23111' stroke-width='8'/><path d='M4 50a46 46 0 0 1 92 0z' fill='%23dc2626'/><rect x='4' y='46' width='92' height='8' fill='%23111'/><circle cx='50' cy='50' r='14' fill='%23fff' stroke='%23111' stroke-width='7'/></svg>">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -16,7 +17,13 @@
       line-height: 1.45;
     }
     header { text-align: center; margin-bottom: 14px; }
-    header h1 { margin: 0 0 2px; font-size: 1.35rem; color: #fbbf24; }
+    header h1 {
+      margin: 0 0 2px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fbbf24;
+    }
     header p { margin: 0; color: #94a3b8; font-size: 0.82rem; }
 
     /* Poker Felt Table */
@@ -29,7 +36,7 @@
       margin-bottom: 16px;
     }
 
-    /* 5-Card Row sized to fit any phone screen in one line */
+    /* 5-Card Row */
     .row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -50,7 +57,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .card:active { transform: scale(0.95); }
+    .card:active { transform: scale(0.94); }
     .card.red { color: #dc2626; }
     .corner { font-size: 0.85rem; line-height: 1.05; text-align: left; }
     .corner.bottom { transform: rotate(180deg); }
@@ -69,8 +76,8 @@
       text-align: center;
     }
 
-    /* Thumb-Friendly Buttons */
-    .controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+    /* Buttons */
+    .controls { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
     button {
       padding: 11px 12px;
       font-size: 0.9rem;
@@ -92,24 +99,49 @@
       margin-bottom: 14px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
-    .panel h2 {
-      margin: 0 0 10px;
-      font-size: 0.95rem;
-      color: #e2e8f0;
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       border-bottom: 1px solid #334155;
       padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+    .panel-hint {
+      font-size: 0.75rem;
+      color: #94a3b8;
     }
 
-    /* Result & Threats */
+    /* Generated Hand Box */
     .result {
       background: #0f172a;
       border-left: 4px solid #f59e0b;
       border-radius: 8px;
       padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .result-title { font-size: 1.1rem; font-weight: 800; color: #fbbf24; }
-    .result-sub { font-size: 0.85rem; color: #cbd5e1; }
+    .result-sub { font-size: 0.84rem; color: #cbd5e1; }
+    .rank-pill {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fbbf24;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
 
+    /* Threats List */
     ul.threats { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
     ul.threats li {
       background: #0f172a;
@@ -119,14 +151,27 @@
       font-size: 0.82rem;
       color: #cbd5e1;
     }
-    ul.threats li strong { color: #38bdf8; display: block; margin-bottom: 2px; font-size: 0.9rem; }
+    .threat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+    .threat-top strong { color: #38bdf8; font-size: 0.9rem; }
+    .tier-tag { color: #64748b; font-size: 0.72rem; font-weight: 700; }
 
-    /* Example Cards inside What Beats It */
+    /* Tappable Example Cards (forced onto their own row) */
     .example-cards {
       display: flex;
+      width: fit-content;
       gap: 5px;
       margin-top: 8px;
+      padding: 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
+    .example-cards:active { background: rgba(56, 189, 248, 0.15); }
     .ex-card {
       background: #ffffff;
       color: #1e293b;
@@ -150,7 +195,7 @@
       font-weight: 600;
     }
 
-    /* Mobile-Optimized 7-Column Deck Picker */
+    /* 7-Column Deck Picker */
     .suit-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -192,17 +237,26 @@
   </div>
 
   <div class="panel">
-    <h2>Generated Hand</h2>
+    <div class="panel-head">
+      <h2>Generated Hand</h2>
+      <span class="panel-hint">Tap card above to remove</span>
+    </div>
     <div id="handOutput"></div>
   </div>
 
   <div class="panel">
-    <h2>What Beats It</h2>
+    <div class="panel-head">
+      <h2>What Beats It</h2>
+      <span class="panel-hint">Tap example to load</span>
+    </div>
     <div id="beatsOutput"></div>
   </div>
 
   <div class="panel">
-    <h2>Deck (Tap to add; tap card above to remove)</h2>
+    <div class="panel-head">
+      <h2>Deck</h2>
+      <span class="panel-hint">Tap to add</span>
+    </div>
     <div id="deck"></div>
   </div>
 
