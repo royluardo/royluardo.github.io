@@ -21,6 +21,7 @@
     width: 100%;
     max-width: 380px;
     text-align: center;
+    box-sizing: border-box;
   }
   input[type=number] {
     width: 75%;
@@ -72,16 +73,63 @@
     line-height: 1.6;
     color: #222;
   }
-  .info-link {
+
+  /* Expandable Info Box */
+  details.info-box {
     margin-top: 16px;
-    font-size: 13px;
-    text-align: center;
+    width: 100%;
+    max-width: 380px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    padding: 14px 18px;
+    box-sizing: border-box;
+    font-size: 13.5px;
+    color: #374151;
+    line-height: 1.55;
   }
-  .info-link a {
+  details.info-box summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: #2563eb;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details.info-box summary::-webkit-details-marker {
+    display: none;
+  }
+  details.info-box summary::after {
+    content: "+";
+    font-size: 16px;
+    font-weight: bold;
+  }
+  details.info-box[open] summary::after {
+    content: "−";
+  }
+  .info-content {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e5e7eb;
+    text-align: left;
+  }
+  .info-content p {
+    margin: 0 0 10px 0;
+  }
+  .info-content ul {
+    margin: 0 0 10px 0;
+    padding-left: 18px;
+  }
+  .info-content li {
+    margin-bottom: 5px;
+  }
+  .info-content a {
     color: #2563eb;
     text-decoration: none;
+    font-weight: bold;
   }
-  .info-link a:hover {
+  .info-content a:hover {
     text-decoration: underline;
   }
 </style>
@@ -101,11 +149,22 @@
   <div id="result"></div>
 </div>
 
-<div class="info-link">
-  <a href="https://plus.maths.org/mysterious-number-6174" target="_blank" rel="noopener noreferrer">
-    Learn about 6174 (Kaprekar's Constant) &amp; its history &rarr;
-  </a>
-</div>
+<details class="info-box">
+  <summary>What is 6174? (The Math Trick &amp; History)</summary>
+  <div class="info-content">
+    <p><strong>6174</strong> is known as <strong>Kaprekar's Constant</strong>, discovered in 1949 by Indian recreational mathematician <strong>D. R. Kaprekar</strong>.</p>
+    <p>Pick almost any 4-digit number (as long as all four digits aren't the same) and repeat these steps:</p>
+    <ul>
+      <li>Arrange the digits from <strong>largest to smallest</strong>.</li>
+      <li>Arrange them from <strong>smallest to largest</strong>.</li>
+      <li>Subtract the smaller number from the larger one.</li>
+    </ul>
+    <p>No matter which valid 4-digit number you start with, you will always hit <strong>6174 in at most 7 steps</strong>—and once you reach 6174, it loops forever (<code>7641 − 1467 = 6174</code>).</p>
+    <a href="https://maths.org" target="_blank" rel="noopener noreferrer">
+      Read the full story on Plus Magazine &rarr;
+    </a>
+  </div>
+</details>
 
 <script>
 function clearForm() {
