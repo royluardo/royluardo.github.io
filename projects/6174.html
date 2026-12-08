@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<style>
+  body {
+    font-family: Tahoma, sans-serif;
+    background-color: #eef1f5;
+    display: flex;
+    justify-content: center;
+    padding: 40px 15px;
+    margin: 0;
+  }
+  .div0 {
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    padding: 30px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+  input[type=number] {
+    width: 75%;
+    padding: 8px 12px;
+    height: 36px;
+    margin: 10px auto;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    display: block;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    font-family: Tahoma, sans-serif;
+  }
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .btn-row input[type=submit],
+  .btn-row button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 15px;
+    font-family: Tahoma, sans-serif;
+  }
+  input[type=submit] {
+    background-color: #4CAF50;
+    color: #ffffff;
+    min-width: 120px;
+  }
+  input[type=submit]:hover {
+    background-color: #45a049;
+  }
+  #btnClear {
+    background-color: #e2e8f0;
+    color: #1f2937;
+    min-width: 95px;
+  }
+  #btnClear:hover {
+    background-color: #cbd5e1;
+  }
+  #result {
+    margin-top: 20px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #222;
+  }
+</style>
+<title>6174 | Roy Luardo</title>
+</head>
+<body>
+
+<div class="div0">
+  <h2>Get 6174</h2>
+  <form onsubmit="execut(event);">
+    <input type="number" id="title" name="title" placeholder="1000 - 9999" min="1000" max="9999" required autofocus>
+    <div class="btn-row">
+      <input id="title1" type="submit" value="Calculate">
+      <button type="button" id="btnClear" onclick="clearForm();">Clear</button>
+    </div>
+  </form>
+  <div id="result"></div>
+</div>
+
+<script>
+function clearForm() {
+  const inputEl = document.getElementById("title");
+  inputEl.value = "";
+  document.getElementById("result").innerHTML = "";
+  inputEl.focus();
+}
+
+function execut(event) {
+  if (event) event.preventDefault();
+
+  const rawInput = document.getElementById("title").value.trim();
+  const resultEl = document.getElementById("result");
+  let num = Number.parseInt(rawInput, 10);
+
+  if (isNaN(num) || num < 1000 || num > 9999) {
+    resultEl.innerHTML = "ERROR: Enter a 4-digit number (1000–9999).";
+    return;
+  }
+
+  const paddedStart = String(num).padStart(4, "0");
+  if (new Set(paddedStart).size === 1) {
+    resultEl.innerHTML = "ERROR: All 4 digits cannot be identical.";
+    return;
+  }
+
+  let stepsHtml = "";
+  let headerHtml = "";
+
+  for (let i = 1; i <= 7; i++) {
+    const digits = String(num).padStart(4, "0").split("");
+
+    const ascStr = [...digits].sort((a, b) => a - b).join("");
+    const descStr = [...digits].sort((a, b) => b - a).join("");
+
+    const small = Number.parseInt(ascStr, 10);
+    const big = Number.parseInt(descStr, 10);
+    const diff = big - small;
+
+    stepsHtml += `${i}) ${descStr} - ${ascStr} = ${String(diff).padStart(4, "0")}<br>`;
+
+    if (diff === 6174) {
+      headerHtml = `<strong>Got 6174 after ${i} operation${i === 1 ? "" : "s"}</strong><br><br>`;
+      break;
+    }
+
+    num = diff;
+  }
+
+  resultEl.innerHTML = headerHtml + stepsHtml;
+}
+</script>
+
+</body>
+</html>
