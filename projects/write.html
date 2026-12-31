@@ -220,13 +220,13 @@
       refreshBtn.textContent = 'Loading...';
       list.innerHTML = '<p style="color:#6a737d; font-size:14px; text-align:center;">Loading notes...</p>';
       try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
+        const res = await fetch(API_URL);
         if (!res.ok) throw new Error('Network error');
         const data = await res.json();
         currentNotes = Array.isArray(data) ? data : [];
         renderNotes();
       } catch (err) {
-        list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes.</p>';
+        list.innerHTML = `<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes: ${err.message}</p>`;
       } finally {
         refreshBtn.disabled = false;
         refreshBtn.textContent = 'Refresh';
