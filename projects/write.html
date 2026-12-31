@@ -24,10 +24,33 @@
       box-sizing: border-box;
     }
 
+    .qn-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
     .qn-title {
-      margin: 0 0 12px 0;
+      margin: 0;
       font-size: 18px;
       font-weight: 600;
+    }
+
+    #refreshBtn {
+      background: #f6f8fa;
+      border: 1px solid #d1d5da;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #24292e;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #refreshBtn:active {
+      background: #e1e4e8;
     }
 
     #noteInput {
@@ -90,9 +113,8 @@
       border-radius: 8px;
       border: 1px solid #e1e4e8;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
       font-size: 15px;
       line-height: 1.45;
     }
@@ -100,19 +122,46 @@
     .qn-text {
       white-space: pre-wrap;
       word-break: break-word;
-      flex: 1;
+    }
+
+    .qn-text a {
+      color: #0366d6;
+      text-decoration: underline;
+    }
+
+    .qn-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid #eaecef;
+      padding-top: 8px;
+    }
+
+    .qn-copy-btn {
+      background: #ffffff;
+      border: 1px solid #d1d5da;
+      border-radius: 6px;
+      padding: 6px 12px;
+      color: #24292e;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .qn-copy-btn:active {
+      background: #f3f4f6;
     }
 
     .qn-del-btn {
       background: #fff0f0;
       border: 1px solid #f9c5c5;
       border-radius: 6px;
-      padding: 7px 11px;
+      padding: 6px 12px;
       color: #cb2431;
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
-      flex-shrink: 0;
       -webkit-tap-highlight-color: transparent;
     }
   </style>
@@ -120,8 +169,12 @@
 <body>
 
   <div class="qn-container">
-    <h3 class="qn-title">Notes</h3>
-    <textarea id="noteInput" rows="3" placeholder="Type text to save..."></textarea>
+    <div class="qn-header">
+      <h3 class="qn-title">Notes</h3>
+      <button id="refreshBtn">Refresh</button>
+    </div>
+
+    <textarea id="noteInput" rows="3" placeholder="Type text or paste links to save..."></textarea>
     <button id="saveNoteBtn">Add</button>
 
     <hr class="qn-divider">
@@ -133,21 +186,49 @@
     const API_URL = 'https://npoint.io';
 
     const saveBtn = document.getElementById('saveNoteBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
     const input = document.getElementById('noteInput');
     const list = document.getElementById('notesList');
 
     let currentNotes = [];
 
+    // Safely escapes text and turns http/https URLs into clickable links
+    function formatNoteWithLinks(text) {
+      const fragment = document.createDocumentFragment();
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      const parts = text.split(urlRegex);
+
+      parts.forEach((part) => {
+        if (part.match(/^https?:\/\//)) {
+          const link = document.createElement('a');
+          link.href = part;
+          link.textContent = part;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          fragment.appendChild(link);
+        } else {
+          fragment.appendChild(document.createTextNode(part));
+        }
+      });
+
+      return fragment;
+    }
+
     async function fetchNotes() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'Loading...';
       list.innerHTML = '<p style="color:#6a737d; font-size:14px; text-align:center;">Loading notes...</p>';
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error('Network error');
         const data = await res.json();
         currentNotes = Array.isArray(data) ? data : [];
         renderNotes();
       } catch (err) {
-        list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes. Check your API_URL.</p>';
+        list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes.</p>';
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'Refresh';
       }
     }
 
@@ -180,9 +261,25 @@
         const item = document.createElement('div');
         item.className = 'qn-item';
         
-        const textSpan = document.createElement('span');
-        textSpan.className = 'qn-text';
-        textSpan.textContent = note;
+        const textDiv = document.createElement('div');
+        textDiv.className = 'qn-text';
+        textDiv.appendChild(formatNoteWithLinks(note));
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'qn-actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'qn-copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(note);
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+          } catch (e) {
+            alert('Unable to copy text.');
+          }
+        };
 
         const delBtn = document.createElement('button');
         delBtn.className = 'qn-del-btn';
@@ -193,8 +290,11 @@
           syncNotes(updated);
         };
 
-        item.appendChild(textSpan);
-        item.appendChild(delBtn);
+        actionsDiv.appendChild(copyBtn);
+        actionsDiv.appendChild(delBtn);
+
+        item.appendChild(textDiv);
+        item.appendChild(actionsDiv);
         list.appendChild(item);
       });
     }
@@ -206,6 +306,8 @@
       input.value = '';
       syncNotes(updated);
     };
+
+    refreshBtn.onclick = fetchNotes;
 
     fetchNotes();
   </script>
