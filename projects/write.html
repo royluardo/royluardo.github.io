@@ -24,9 +24,8 @@
 </div>
 
 <script>
-  // REPLACE THIS WITH YOUR JSONBLOB ID
-  const BLOB_ID = '01a2c9a5-fad8-78b6-9c2d-d67399549c78'; 
-  const API_URL = `https://jsonblob.com{BLOB_ID}`;
+  // PASTE YOUR FULL NPOINT URL HERE (e.g., 'https://npoint.io')
+  const API_URL = 'https://api.npoint.io/4ca6e864105d695fbff6';
 
   const modal = document.getElementById('quickNoteModal');
   const openBtn = document.getElementById('quickNoteBtn');
@@ -59,33 +58,31 @@
     if (e.key === 'Escape' && modal.style.display === 'flex') closeMenu();
   });
 
-  // Fetch notes from the cloud
+  // Fetch notes from npoint
   async function fetchNotes() {
     list.innerHTML = '<p style="color:#6a737d; font-size:14px; text-align:center;">Loading notes...</p>';
     try {
-      const res = await fetch(API_URL, {
-        headers: { 'Accept': 'application/json' }
-      });
-      currentNotes = await res.json();
+      const res = await fetch(API_URL);
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+      currentNotes = Array.isArray(data) ? data : [];
       renderNotes();
     } catch (err) {
-      list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes. Check your BLOB_ID.</p>';
+      list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes. Double-check your API_URL.</p>';
     }
   }
 
-  // Push updated array back to the cloud
+  // Save updated notes to npoint (npoint uses POST to update existing bins)
   async function syncNotes(updatedNotes) {
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
     try {
-      await fetch(API_URL, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedNotes)
       });
+      if (!res.ok) throw new Error('Save failed');
       currentNotes = updatedNotes;
       renderNotes();
     } catch (err) {
