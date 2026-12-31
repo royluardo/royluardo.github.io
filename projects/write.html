@@ -24,22 +24,10 @@
       box-sizing: border-box;
     }
 
-    .qn-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
     .qn-title {
-      margin: 0;
+      margin: 0 0 12px 0;
       font-size: 18px;
       font-weight: 600;
-    }
-
-    .qn-status {
-      font-size: 12px;
-      color: #6a737d;
     }
 
     #noteInput {
@@ -132,11 +120,7 @@
 <body>
 
   <div class="qn-container">
-    <div class="qn-header">
-      <h3 class="qn-title">Notes</h3>
-      <span id="syncStatus" class="qn-status">Live</span>
-    </div>
-
+    <h3 class="qn-title">Notes</h3>
     <textarea id="noteInput" rows="3" placeholder="Type text to save..."></textarea>
     <button id="saveNoteBtn">Add</button>
 
@@ -151,89 +135,39 @@
     const saveBtn = document.getElementById('saveNoteBtn');
     const input = document.getElementById('noteInput');
     const list = document.getElementById('notesList');
-    const syncStatus = document.getElementById('syncStatus');
 
     let currentNotes = [];
-    let isBusy = false;
 
-    async function fetchNotes(silent = false) {
-      if (isBusy) return;
-      if (!silent) {
-        list.innerHTML = '<p style="color:#6a737d; font-size:14px; text-align:center;">Loading notes...</p>';
-      }
+    async function fetchNotes() {
+      list.innerHTML = '<p style="color:#6a737d; font-size:14px; text-align:center;">Loading notes...</p>';
       try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
+        const res = await fetch(API_URL);
         if (!res.ok) throw new Error('Network error');
         const data = await res.json();
-        const freshNotes = Array.isArray(data) ? data : [];
-
-        // Only re-render if the list changed so we don't interrupt reading/scrolling
-        if (!silent || JSON.stringify(freshNotes) !== JSON.stringify(currentNotes)) {
-          currentNotes = freshNotes;
-          renderNotes();
-        }
-        syncStatus.textContent = 'Synced';
+        currentNotes = Array.isArray(data) ? data : [];
+        renderNotes();
       } catch (err) {
-        if (!silent) {
-          list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes.</p>';
-        }
-        syncStatus.textContent = 'Offline';
+        list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes. Check your API_URL.</p>';
       }
     }
 
-    async function addNoteSafe(newText) {
-      isBusy = true;
+    async function syncNotes(updatedNotes) {
       saveBtn.disabled = true;
       saveBtn.textContent = 'Saving...';
       try {
-        // 1. Fetch latest list first so we don't overwrite someone else's recent note
-        const latestRes = await fetch(API_URL, { cache: 'no-store' });
-        const latestData = latestRes.ok ? await latestRes.json() : currentNotes;
-        const baseNotes = Array.isArray(latestData) ? latestData : [];
-
-        // 2. Add new note to the top and save
-        const updatedNotes = [newText, ...baseNotes];
-        const saveRes = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updatedNotes)
-        });
-        if (!saveRes.ok) throw new Error('Save failed');
-
-        currentNotes = updatedNotes;
-        renderNotes();
-        syncStatus.textContent = 'Synced';
-      } catch (err) {
-        alert('Failed to save note.');
-      } finally {
-        isBusy = false;
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Add';
-      }
-    }
-
-    async function deleteNoteSafe(indexToDelete) {
-      if (isBusy) return;
-      isBusy = true;
-      syncStatus.textContent = 'Deleting...';
-      try {
-        const updatedNotes = [...currentNotes];
-        updatedNotes.splice(indexToDelete, 1);
-
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(updatedNotes)
         });
-        if (!res.ok) throw new Error('Delete failed');
-
+        if (!res.ok) throw new Error('Save failed');
         currentNotes = updatedNotes;
         renderNotes();
-        syncStatus.textContent = 'Synced';
       } catch (err) {
-        alert('Failed to delete note.');
+        alert('Failed to save note.');
       } finally {
-        isBusy = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Add';
       }
     }
 
@@ -253,7 +187,11 @@
         const delBtn = document.createElement('button');
         delBtn.className = 'qn-del-btn';
         delBtn.textContent = 'Delete';
-        delBtn.onclick = () => deleteNoteSafe(index);
+        delBtn.onclick = () => {
+          const updated = [...currentNotes];
+          updated.splice(index, 1);
+          syncNotes(updated);
+        };
 
         item.appendChild(textSpan);
         item.appendChild(delBtn);
@@ -263,27 +201,13 @@
 
     saveBtn.onclick = () => {
       const text = input.value.trim();
-      if (!text || isBusy) return;
+      if (!text) return;
+      const updated = [text, ...currentNotes];
       input.value = '';
-      addNoteSafe(text);
+      syncNotes(updated);
     };
 
-    // Initial load
-    fetchNotes(false);
-
-    // Auto-refresh every 10 seconds (only when tab is visible)
-    setInterval(() => {
-      if (!document.hidden) {
-        fetchNotes(true);
-      }
-    }, 10000);
-
-    // Refresh immediately when switching back to the browser tab
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        fetchNotes(true);
-      }
-    });
+    fetchNotes();
   </script>
 
 </body>
