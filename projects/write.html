@@ -183,7 +183,8 @@
   </div>
 
   <script>
-    const API_URL = 'https://npoint.io';
+    const BIN_ID = '4ca6e864105d695fbff6';
+    const API_URL = 'https://npoint.io' + BIN_ID;
 
     const saveBtn = document.getElementById('saveNoteBtn');
     const refreshBtn = document.getElementById('refreshBtn');
@@ -192,7 +193,6 @@
 
     let currentNotes = [];
 
-    // Safely escapes text and turns http/https URLs into clickable links
     function formatNoteWithLinks(text) {
       const fragment = document.createDocumentFragment();
       const urlRegex = /(https?:\/\/[^\s]+)/g;
