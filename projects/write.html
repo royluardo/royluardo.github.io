@@ -1,25 +1,185 @@
+<style>
+  #quickNoteBtn {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    right: 16px;
+    z-index: 9999;
+    padding: 14px 18px;
+    border-radius: 50px;
+    background: #2ea44f;
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #quickNoteModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 10000;
+    justify-content: center;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .qn-card {
+    background: #ffffff;
+    width: 92%;
+    max-width: 460px;
+    max-height: 85dvh;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  .qn-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .qn-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #24292e;
+  }
+
+  #closeNoteModal {
+    background: #f6f8fa;
+    border: 1px solid #e1e4e8;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: #586069;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #noteInput {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d1d5da;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-family: inherit;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom */
+    line-height: 1.4;
+    resize: vertical;
+    min-height: 84px;
+  }
+
+  #saveNoteBtn {
+    width: 100%;
+    padding: 12px;
+    background: #0366d6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  #saveNoteBtn:disabled {
+    opacity: 0.65;
+  }
+
+  .qn-divider {
+    border: 0;
+    border-top: 1px solid #e1e4e8;
+    margin: 14px 0;
+    flex-shrink: 0;
+  }
+
+  #notesList {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+
+  .qn-item {
+    background: #f6f8fa;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e1e4e8;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #24292e;
+  }
+
+  .qn-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    flex: 1;
+  }
+
+  .qn-del-btn {
+    background: #fff0f0;
+    border: 1px solid #f9c5c5;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #cb2431;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* Mobile Bottom-Sheet Layout */
+  @media (max-width: 600px) {
+    #quickNoteModal {
+      align-items: flex-end;
+    }
+    .qn-card {
+      width: 100%;
+      max-width: 100%;
+      max-height: 88dvh;
+      border-radius: 16px 16px 0 0;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+  }
+</style>
+
 <!-- Floating Trigger Button -->
-<button id="quickNoteBtn" style="position:fixed; bottom:20px; right:20px; z-index:9999; padding:12px 16px; border-radius:50px; background:#2ea44f; color:white; border:none; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.15); font-family:sans-serif; font-weight:bold;">
-  + Public Notes
-</button>
+<button id="quickNoteBtn">+ Notes</button>
 
 <!-- Input & Reader Menu Modal -->
-<div id="quickNoteModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; justify-content:center; align-items:center; font-family:sans-serif;">
-  <div style="background:white; width:90%; max-width:450px; padding:20px; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.2);">
-    
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:18px; color:#24292e;">Site Notes (Public)</h3>
-      <button id="closeNoteModal" style="background:none; border:none; font-size:20px; cursor:pointer; color:#586069;">&times;</button>
+<div id="quickNoteModal">
+  <div class="qn-card">
+    <div class="qn-header">
+      <h3>Site Notes (Public)</h3>
+      <button id="closeNoteModal" aria-label="Close">&times;</button>
     </div>
 
-    <!-- Input Area -->
-    <textarea id="noteInput" rows="3" placeholder="Type text to save to the site..." style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #d1d5da; border-radius:6px; margin-bottom:10px; font-family:inherit; resize:vertical;"></textarea>
-    <button id="saveNoteBtn" style="width:100%; padding:10px; background:#0366d6; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Save to Site</button>
+    <textarea id="noteInput" rows="3" placeholder="Type text to save to the site..."></textarea>
+    <button id="saveNoteBtn">Save to Site</button>
 
-    <hr style="border:0; border-top:1px solid #e1e4e8; margin:16px 0;">
+    <hr class="qn-divider">
 
-    <!-- Saved Notes List -->
-    <div id="notesList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+    <div id="notesList"></div>
   </div>
 </div>
 
@@ -38,18 +198,20 @@
 
   function openMenu() {
     modal.style.display = 'flex';
-    input.focus();
+    document.body.style.overflow = 'hidden'; // Prevents background page scrolling on mobile
     fetchNotes();
   }
+
   function closeMenu() {
     modal.style.display = 'none';
+    document.body.style.overflow = '';
   }
 
   openBtn.onclick = openMenu;
   closeBtn.onclick = closeMenu;
   modal.onclick = (e) => { if (e.target === modal) closeMenu(); };
 
-  // Shortcut: Ctrl+K or Cmd+K
+  // Desktop Shortcut: Ctrl+K or Cmd+K
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -58,7 +220,6 @@
     if (e.key === 'Escape' && modal.style.display === 'flex') closeMenu();
   });
 
-  // Fetch notes from npoint
   async function fetchNotes() {
     list.innerHTML = '<p style="color:#6a737d; font-size:14px; text-align:center;">Loading notes...</p>';
     try {
@@ -68,11 +229,10 @@
       currentNotes = Array.isArray(data) ? data : [];
       renderNotes();
     } catch (err) {
-      list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes. Double-check your API_URL.</p>';
+      list.innerHTML = '<p style="color:#cb2431; font-size:14px; text-align:center;">Error loading notes. Check your API_URL.</p>';
     }
   }
 
-  // Save updated notes to npoint (npoint uses POST to update existing bins)
   async function syncNotes(updatedNotes) {
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
@@ -95,21 +255,20 @@
 
   function renderNotes() {
     list.innerHTML = currentNotes.length === 0 
-      ? '<p style="color:#6a737d; font-size:14px; text-align:center; margin:10px 0;">No notes on site yet.</p>' 
+      ? '<p style="color:#6a737d; font-size:14px; text-align:center; margin:12px 0;">No notes on site yet.</p>' 
       : '';
 
     currentNotes.forEach((note, index) => {
       const item = document.createElement('div');
-      item.style.cssText = 'background:#f6f8fa; padding:10px; border-radius:6px; border:1px solid #e1e4e8; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; font-size:14px; color:#24292e;';
+      item.className = 'qn-item';
       
       const textSpan = document.createElement('span');
-      textSpan.style.whiteSpace = 'pre-wrap';
-      textSpan.style.wordBreak = 'break-word';
+      textSpan.className = 'qn-text';
       textSpan.textContent = note;
 
       const delBtn = document.createElement('button');
+      delBtn.className = 'qn-del-btn';
       delBtn.textContent = 'Delete';
-      delBtn.style.cssText = 'background:none; border:none; color:#cb2431; cursor:pointer; font-size:12px; flex-shrink:0;';
       delBtn.onclick = () => {
         const updated = [...currentNotes];
         updated.splice(index, 1);
