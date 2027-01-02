@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stocks</title>
+  <style>
+    * { box-sizing: border-box; font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 13px; }
+    body { margin: 20px; background: #fff; color: #000; }
+    table { border-collapse: collapse; white-space: nowrap; }
+    th, td { border: 1px solid #d4d4d4; padding: 3px 8px; height: 24px; background: #fff; }
+    tr.header-row th { font-weight: 700; text-align: center; border-bottom: 1px solid #bfbfbf; }
+    td.bp-cell { border: 2px solid #217346; padding: 0; }
+    .col-name { text-align: center; min-width: 240px; }
+    input { width: 85px; height: 100%; border: none; background: transparent; font: inherit; color: inherit; text-align: center; outline: none; -moz-appearance: textfield; }
+    input.name-input { width: 230px; text-align: center; }
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input.num { text-align: right; }
+    input:not([readonly]):focus { background: #fff2cc; }
+    input[readonly] { pointer-events: none; user-select: none; }
+    .label-right { text-align: right; }
+  </style>
+</head>
+<body>
+
+<table>
+  <thead>
+    <tr class="header-row">
+      <th class="col-name"></th>
+      <th><input id="B1" type="text" data-formula="B3 + B4 + B5 + B6" data-fmt="pct" readonly></th>
+      <th>Buying Power</th>
+      <th>Board Lot</th>
+      <th>Price per Share</th>
+      <th>ApproxBoard Lot</th>
+      <th>Price</th>
+      <th>Adjusted</th>
+      <th>Adjusted Price</th>
+      <th>New %tage</th>
+      <th>Diff</th>
+      <th>Buy-at</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td></td>
+      <td></td>
+      <td class="bp-cell"><input id="C2" class="num" type="text" inputmode="decimal" data-dec="2" value="70000.00"></td>
+      <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+    </tr>
+
+    <!-- Row 3: CREIT -->
+    <tr>
+      <td class="col-name"><input id="A3" class="name-input" type="text" value="Citicore Energy REIT Corp (CREIT)"></td>
+      <td><input id="B3" type="text" inputmode="decimal" data-dec="2" value="0.00"></td>
+      <td><input id="C3" class="num" type="text" data-formula="C2 * (B3 / 100)" data-fmt="php" readonly></td>
+      <td><input id="D3" type="text" inputmode="numeric" value="1000"></td>
+      <td><input id="E3" type="text" inputmode="decimal" data-dec="2" value="2.77"></td>
+      <td><input id="F3" type="text" data-formula="E3 > 0 ? Math.floor(C3 / (E3 * D3)) * D3 : 0" data-fmt="int" readonly></td>
+      <td><input id="G3" class="num" type="text" data-formula="F3 * E3" data-fmt="php" readonly></td>
+      <td><input id="H3" type="text" inputmode="numeric" value="0"></td>
+      <td><input id="I3" class="num" type="text" data-formula="H3 * E3" data-fmt="php" readonly></td>
+      <td><input id="J3" type="text" data-formula="I7 > 0 ? (I3 / I7) * 100 : 0" data-fmt="pct" readonly></td>
+      <td><input id="K3" type="text" data-formula="J3 - B3" data-fmt="pct" readonly></td>
+      <td><input id="L3" type="text" data-formula="Math.max(0, E3 - 0.02)" data-fmt="dec" readonly></td>
+    </tr>
+
+    <!-- Row 4: MREIT -->
+    <tr>
+      <td class="col-name"><input id="A4" class="name-input" type="text" value="MREIT, Inc (MREIT)"></td>
+      <td><input id="B4" type="text" inputmode="decimal" data-dec="2" value="51.00"></td>
+      <td><input id="C4" class="num" type="text" data-formula="C2 * (B4 / 100)" data-fmt="php" readonly></td>
+      <td><input id="D4" type="text" inputmode="numeric" value="100"></td>
+      <td><input id="E4" type="text" inputmode="decimal" data-dec="2" value="13.48"></td>
+      <td><input id="F4" type="text" data-formula="E4 > 0 ? Math.floor(C4 / (E4 * D4)) * D4 : 0" data-fmt="int" readonly></td>
+      <td><input id="G4" class="num" type="text" data-formula="F4 * E4" data-fmt="php" readonly></td>
+      <td><input id="H4" type="text" inputmode="numeric" value="1400"></td>
+      <td><input id="I4" class="num" type="text" data-formula="H4 * E4" data-fmt="php" readonly></td>
+      <td><input id="J4" type="text" data-formula="I7 > 0 ? (I4 / I7) * 100 : 0" data-fmt="pct" readonly></td>
+      <td><input id="K4" type="text" data-formula="J4 - B4" data-fmt="pct" readonly></td>
+      <td><input id="L4" type="text" data-formula="Math.max(0, E4 - 0.02)" data-fmt="dec" readonly></td>
+    </tr>
+
+    <!-- Row 5: AREIT -->
+    <tr>
+      <td class="col-name"><input id="A5" class="name-input" type="text" value="AREIT, Inc (AREIT)"></td>
+      <td><input id="B5" type="text" inputmode="decimal" data-dec="2" value="28.00"></td>
+      <td><input id="C5" class="num" type="text" data-formula="C2 * (B5 / 100)" data-fmt="php" readonly></td>
+      <td><input id="D5" type="text" inputmode="numeric" value="100"></td>
+      <td><input id="E5" type="text" inputmode="decimal" data-dec="2" value="32.50"></td>
+      <td><input id="F5" type="text" data-formula="E5 > 0 ? Math.floor(C5 / (E5 * D5)) * D5 : 0" data-fmt="int" readonly></td>
+      <td><input id="G5" class="num" type="text" data-formula="F5 * E5" data-fmt="php" readonly></td>
+      <td><input id="H5" type="text" inputmode="numeric" value="300"></td>
+      <td><input id="I5" class="num" type="text" data-formula="H5 * E5" data-fmt="php" readonly></td>
+      <td><input id="J5" type="text" data-formula="I7 > 0 ? (I5 / I7) * 100 : 0" data-fmt="pct" readonly></td>
+      <td><input id="K5" type="text" data-formula="J5 - B5" data-fmt="pct" readonly></td>
+      <td><input id="L5" type="text" data-formula="Math.max(0, E5 - 0.02)" data-fmt="dec" readonly></td>
+    </tr>
+
+    <!-- Row 6: RCR -->
+    <tr>
+      <td class="col-name"><input id="A6" class="name-input" type="text" value="RL Commercial REIT (RCR)"></td>
+      <td><input id="B6" type="text" inputmode="decimal" data-dec="2" value="21.00"></td>
+      <td><input id="C6" class="num" type="text" data-formula="C2 * (B6 / 100)" data-fmt="php" readonly></td>
+      <td><input id="D6" type="text" inputmode="numeric" value="100"></td>
+      <td><input id="E6" type="text" inputmode="decimal" data-dec="2" value="5.91"></td>
+      <td><input id="F6" type="text" data-formula="E6 > 0 ? Math.floor(C6 / (E6 * D6)) * D6 : 0" data-fmt="int" readonly></td>
+      <td><input id="G6" class="num" type="text" data-formula="F6 * E6" data-fmt="php" readonly></td>
+      <td><input id="H6" type="text" inputmode="numeric" value="1300"></td>
+      <td><input id="I6" class="num" type="text" data-formula="H6 * E6" data-fmt="php" readonly></td>
+      <td><input id="J6" type="text" data-formula="I7 > 0 ? (I6 / I7) * 100 : 0" data-fmt="pct" readonly></td>
+      <td><input id="K6" type="text" data-formula="J6 - B6" data-fmt="pct" readonly></td>
+      <td><input id="L6" type="text" data-formula="Math.max(0, E6 - 0.02)" data-fmt="dec" readonly></td>
+    </tr>
+
+    <!-- Row 7: Total / a_Total -->
+    <tr>
+      <td></td><td></td><td></td><td></td><td></td>
+      <td class="label-right">Total</td>
+      <td><input id="G7" class="num" type="text" data-formula="G3 + G4 + G5 + G6" data-fmt="php" readonly></td>
+      <td class="label-right">A_Total</td>
+      <td><input id="I7" class="num" type="text" data-formula="I3 + I4 + I5 + I6" data-fmt="php" readonly></td>
+      <td></td><td></td><td></td>
+    </tr>
+
+    <!-- Row 8: Delta / a_Delta -->
+    <tr>
+      <td></td><td></td><td></td><td></td><td></td>
+      <td class="label-right">Delta</td>
+      <td><input id="G8" class="num" type="text" data-formula="C2 - G7" data-fmt="php" readonly></td>
+      <td class="label-right">A_Delta</td>
+      <td><input id="I8" class="num" type="text" data-formula="C2 - I7" data-fmt="php" readonly></td>
+      <td></td><td></td><td></td>
+    </tr>
+  </tbody>
+</table>
+
+<script>
+const STORAGE_KEY = 'reit_sheet_saved_v1';
+function parseNum(el) {
+  if (!el) return 0;
+  if (el.dataset && el.dataset.raw !== undefined) return parseFloat(el.dataset.raw) || 0;
+  return parseFloat(String(el.value).replace(/[^0-9.-]/g, '')) || 0;
+}
+function formatCell(cell, val) {
+  const fmt = cell.dataset.fmt;
+  if (fmt === 'php') return 'PHP ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (fmt === 'pct') return val.toFixed(2) + '%';
+  if (fmt === 'dec') return val.toFixed(2);
+  return Math.round(val);
+}
+function formatDecimalInput(el) {
+  if (el && el.dataset && el.dataset.dec) {
+    const num = parseFloat(String(el.value).replace(/[^0-9.-]/g, ''));
+    el.value = isNaN(num) ? '0.00' : num.toFixed(parseInt(el.dataset.dec, 10));
+  }
+}
+function saveValues() {
+  const data = {};
+  document.querySelectorAll('input:not([readonly])').forEach(inp => { if (inp.id) data[inp.id] = inp.value; });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+function loadValues() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      Object.keys(data).forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.readOnly) el.value = data[id];
+      });
+    }
+  } catch (e) {}
+}
+function calculateAll() {
+  const formulaCells = document.querySelectorAll('[data-formula]');
+  for (let pass = 0; pass < 3; pass++) {
+    formulaCells.forEach(cell => {
+      const expression = cell.dataset.formula.replace(/\b[A-L][1-8]\b/g, ref => parseNum(document.getElementById(ref)));
+      const result = new Function('return ' + expression)();
+      cell.dataset.raw = result;
+      cell.value = formatCell(cell, result);
+    });
+  }
+}
+document.addEventListener('input', () => { calculateAll(); saveValues(); });
+document.addEventListener('focusout', e => { formatDecimalInput(e.target); calculateAll(); saveValues(); });
+loadValues();
+calculateAll();
+</script>
+</body>
+</html>
