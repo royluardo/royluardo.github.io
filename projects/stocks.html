@@ -2,189 +2,103 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Stocks</title>
   <style>
-    * { box-sizing: border-box; font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 13px; }
-    body { margin: 20px; background: #fff; color: #000; }
-    table { border-collapse: collapse; white-space: nowrap; }
-    th, td { border: 1px solid #d4d4d4; padding: 3px 8px; height: 24px; background: #fff; }
-    tr.header-row th { font-weight: 700; text-align: center; border-bottom: 1px solid #bfbfbf; }
-    td.bp-cell { border: 2px solid #217346; padding: 0; }
-    .col-name { text-align: center; min-width: 240px; }
-    input { width: 85px; height: 100%; border: none; background: transparent; font: inherit; color: inherit; text-align: center; outline: none; -moz-appearance: textfield; }
-    input.name-input { width: 230px; text-align: center; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; font-size: 15px; }
+    body { margin: 0; padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)) 12px; background: #f2f2f7; color: #1c1c1e; }
+    .sticky { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid #e5e5ea; }
+    .bp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .bp-lbl { font-weight: 700; color: #217346; text-transform: uppercase; letter-spacing: 0.4px; }
+    .bp-box { border: 2px solid #217346; border-radius: 8px; padding: 3px 8px; width: 165px; background: #fff; }
+    .sum-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .s-box { background: #eaf6ef; border-radius: 8px; padding: 6px 8px; text-align: center; }
+    .s-lbl { font-weight: 600; color: #636366; text-transform: uppercase; display: block; }
+    .card { background: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid #e5e5ea; }
+    .c-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; border-bottom: 1px solid #f2f2f7; padding-bottom: 6px; }
+    .mv-grp { display: flex; gap: 3px; flex-shrink: 0; }
+    .mv-btn { border: 1px solid #d1d1d6; background: #f2f2f7; color: #3a3a3c; border-radius: 6px; width: 25px; height: 26px; font-size: 11px; font-weight: 700; padding: 0; }
+    .mv-btn:active { background: #217346; color: #fff; border-color: #217346; }
+    .del-btn { border: none; background: #f2f2f7; color: #8e8e93; border-radius: 6px; width: 25px; height: 26px; font-weight: 700; flex-shrink: 0; padding: 0; }
+    .del-btn:active { background: #ff3b30; color: #fff; }
+    .pct-box { display: flex; align-items: center; background: #f2f2f7; border: 1px solid #d1d1d6; border-radius: 8px; padding: 2px 6px; width: 92px; flex-shrink: 0; }
+    .pct-box span { font-weight: 600; color: #636366; margin-left: 2px; }
+    .base-row { display: grid; grid-template-columns: 1fr 0.95fr 1.35fr; gap: 5px; margin-bottom: 8px; }
+    .e-box, .ro-box { display: flex; justify-content: space-between; align-items: center; gap: 4px; border-radius: 8px; padding: 5px 6px; min-width: 0; }
+    .e-box { border: 1.5px solid #c7c7cc; background: #fff; }
+    .e-box:focus-within { border-color: #217346; background: #fffdf0; }
+    .ro-box { border: 1px solid #e5e5ea; background: #f9f9fb; }
+    .lbl { font-weight: 600; color: #636366; flex-shrink: 0; }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; align-items: stretch; }
+    .cmp-col { border-radius: 10px; padding: 8px; border: 1px solid #e5e5ea; background: #f9f9fb; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .cmp-col.adj { background: #f2fbf6; border: 1.5px solid #217346; }
+    .cmp-title { font-weight: 700; color: #3a3a3c; text-transform: uppercase; border-bottom: 1px solid #e5e5ea; padding-bottom: 4px; margin-bottom: 6px; display: block; }
+    .cmp-col.adj .cmp-title { color: #217346; border-color: #c8e6d4; }
+    .cmp-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 4px; }
+    .cmp-line:last-child { margin-bottom: 0; }
+    .cmp-in-wrap { border: 1.5px solid #217346; border-radius: 6px; padding: 2px 6px; width: 76px; background: #fff; }
+    .cmp-in-wrap:focus-within { background: #fffdf0; }
+    .nd-box { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #f9f9fb; border: 1px solid #e5e5ea; border-radius: 10px; padding: 6px 4px; text-align: center; align-items: center; }
+    .buyat-box { background: #f2fbf6; border: 1.5px solid #217346; border-radius: 10px; padding: 4px 6px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .buyat-box span { font-weight: 700; color: #217346; flex-shrink: 0; }
+    .ba-r { display: flex; align-items: center; gap: 4px; }
+    .ba-b { display: flex; flex-direction: column; gap: 2px; }
+    .ba-b button { border: 1px solid #217346; background: #fff; color: #217346; border-radius: 4px; width: 22px; height: 16px; padding: 0; font-size: 10px; line-height: 1; font-weight: 700; }
+    .ba-b button:active { background: #217346; color: #fff; }
+    .add-btn { width: 100%; padding: 12px; border: 2px dashed #217346; border-radius: 14px; background: #f2fbf6; color: #217346; font-weight: 700; text-align: center; cursor: pointer; }
+    .add-btn:active { background: #217346; color: #fff; }
+    input { width: 100%; min-width: 0; border: none; background: transparent; font-size: 15px; font-weight: 600; color: #000; padding: 0; outline: none; -moz-appearance: textfield; }
     input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input.name-in { font-weight: 700; text-align: left; }
     input.num { text-align: right; }
-    input:not([readonly]):focus { background: #fff2cc; }
-    input[readonly] { pointer-events: none; user-select: none; }
-    .label-right { text-align: right; }
+    input.ctr { text-align: center; }
+    input[readonly] { pointer-events: none; user-select: none; color: #1c1c1e; }
+    .s-box input { font-weight: 700; text-align: center; }
+    .cmp-line input.val { font-weight: 700; text-align: right; }
+    .buyat-box input { font-weight: 700; text-align: right; width: 52px; color: #217346; }
   </style>
 </head>
+
 <body>
-
-<table>
-  <thead>
-    <tr class="header-row">
-      <th class="col-name"></th>
-      <th><input id="B1" type="text" data-formula="B3 + B4 + B5 + B6" data-fmt="pct" readonly></th>
-      <th>Buying Power</th>
-      <th>Board Lot</th>
-      <th>Price per Share</th>
-      <th>ApproxBoard Lot</th>
-      <th>Price</th>
-      <th>Adjusted</th>
-      <th>Adjusted Price</th>
-      <th>New %tage</th>
-      <th>Diff</th>
-      <th>Buy-at</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td></td>
-      <td></td>
-      <td class="bp-cell"><input id="C2" class="num" type="text" inputmode="decimal" data-dec="2" value="70000.00"></td>
-      <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-    </tr>
-
-    <!-- Row 3: CREIT -->
-    <tr>
-      <td class="col-name"><input id="A3" class="name-input" type="text" value="Citicore Energy REIT Corp (CREIT)"></td>
-      <td><input id="B3" type="text" inputmode="decimal" data-dec="2" value="0.00"></td>
-      <td><input id="C3" class="num" type="text" data-formula="C2 * (B3 / 100)" data-fmt="php" readonly></td>
-      <td><input id="D3" type="text" inputmode="numeric" value="1000"></td>
-      <td><input id="E3" type="text" inputmode="decimal" data-dec="2" value="2.77"></td>
-      <td><input id="F3" type="text" data-formula="E3 > 0 ? Math.floor(C3 / (E3 * D3)) * D3 : 0" data-fmt="int" readonly></td>
-      <td><input id="G3" class="num" type="text" data-formula="F3 * E3" data-fmt="php" readonly></td>
-      <td><input id="H3" type="text" inputmode="numeric" value="0"></td>
-      <td><input id="I3" class="num" type="text" data-formula="H3 * E3" data-fmt="php" readonly></td>
-      <td><input id="J3" type="text" data-formula="I7 > 0 ? (I3 / I7) * 100 : 0" data-fmt="pct" readonly></td>
-      <td><input id="K3" type="text" data-formula="J3 - B3" data-fmt="pct" readonly></td>
-      <td><input id="L3" type="text" data-formula="Math.max(0, E3 - 0.02)" data-fmt="dec" readonly></td>
-    </tr>
-
-    <!-- Row 4: MREIT -->
-    <tr>
-      <td class="col-name"><input id="A4" class="name-input" type="text" value="MREIT, Inc (MREIT)"></td>
-      <td><input id="B4" type="text" inputmode="decimal" data-dec="2" value="51.00"></td>
-      <td><input id="C4" class="num" type="text" data-formula="C2 * (B4 / 100)" data-fmt="php" readonly></td>
-      <td><input id="D4" type="text" inputmode="numeric" value="100"></td>
-      <td><input id="E4" type="text" inputmode="decimal" data-dec="2" value="13.48"></td>
-      <td><input id="F4" type="text" data-formula="E4 > 0 ? Math.floor(C4 / (E4 * D4)) * D4 : 0" data-fmt="int" readonly></td>
-      <td><input id="G4" class="num" type="text" data-formula="F4 * E4" data-fmt="php" readonly></td>
-      <td><input id="H4" type="text" inputmode="numeric" value="1400"></td>
-      <td><input id="I4" class="num" type="text" data-formula="H4 * E4" data-fmt="php" readonly></td>
-      <td><input id="J4" type="text" data-formula="I7 > 0 ? (I4 / I7) * 100 : 0" data-fmt="pct" readonly></td>
-      <td><input id="K4" type="text" data-formula="J4 - B4" data-fmt="pct" readonly></td>
-      <td><input id="L4" type="text" data-formula="Math.max(0, E4 - 0.02)" data-fmt="dec" readonly></td>
-    </tr>
-
-    <!-- Row 5: AREIT -->
-    <tr>
-      <td class="col-name"><input id="A5" class="name-input" type="text" value="AREIT, Inc (AREIT)"></td>
-      <td><input id="B5" type="text" inputmode="decimal" data-dec="2" value="28.00"></td>
-      <td><input id="C5" class="num" type="text" data-formula="C2 * (B5 / 100)" data-fmt="php" readonly></td>
-      <td><input id="D5" type="text" inputmode="numeric" value="100"></td>
-      <td><input id="E5" type="text" inputmode="decimal" data-dec="2" value="32.50"></td>
-      <td><input id="F5" type="text" data-formula="E5 > 0 ? Math.floor(C5 / (E5 * D5)) * D5 : 0" data-fmt="int" readonly></td>
-      <td><input id="G5" class="num" type="text" data-formula="F5 * E5" data-fmt="php" readonly></td>
-      <td><input id="H5" type="text" inputmode="numeric" value="300"></td>
-      <td><input id="I5" class="num" type="text" data-formula="H5 * E5" data-fmt="php" readonly></td>
-      <td><input id="J5" type="text" data-formula="I7 > 0 ? (I5 / I7) * 100 : 0" data-fmt="pct" readonly></td>
-      <td><input id="K5" type="text" data-formula="J5 - B5" data-fmt="pct" readonly></td>
-      <td><input id="L5" type="text" data-formula="Math.max(0, E5 - 0.02)" data-fmt="dec" readonly></td>
-    </tr>
-
-    <!-- Row 6: RCR -->
-    <tr>
-      <td class="col-name"><input id="A6" class="name-input" type="text" value="RL Commercial REIT (RCR)"></td>
-      <td><input id="B6" type="text" inputmode="decimal" data-dec="2" value="21.00"></td>
-      <td><input id="C6" class="num" type="text" data-formula="C2 * (B6 / 100)" data-fmt="php" readonly></td>
-      <td><input id="D6" type="text" inputmode="numeric" value="100"></td>
-      <td><input id="E6" type="text" inputmode="decimal" data-dec="2" value="5.91"></td>
-      <td><input id="F6" type="text" data-formula="E6 > 0 ? Math.floor(C6 / (E6 * D6)) * D6 : 0" data-fmt="int" readonly></td>
-      <td><input id="G6" class="num" type="text" data-formula="F6 * E6" data-fmt="php" readonly></td>
-      <td><input id="H6" type="text" inputmode="numeric" value="1300"></td>
-      <td><input id="I6" class="num" type="text" data-formula="H6 * E6" data-fmt="php" readonly></td>
-      <td><input id="J6" type="text" data-formula="I7 > 0 ? (I6 / I7) * 100 : 0" data-fmt="pct" readonly></td>
-      <td><input id="K6" type="text" data-formula="J6 - B6" data-fmt="pct" readonly></td>
-      <td><input id="L6" type="text" data-formula="Math.max(0, E6 - 0.02)" data-fmt="dec" readonly></td>
-    </tr>
-
-    <!-- Row 7: Total / a_Total -->
-    <tr>
-      <td></td><td></td><td></td><td></td><td></td>
-      <td class="label-right">Total</td>
-      <td><input id="G7" class="num" type="text" data-formula="G3 + G4 + G5 + G6" data-fmt="php" readonly></td>
-      <td class="label-right">A_Total</td>
-      <td><input id="I7" class="num" type="text" data-formula="I3 + I4 + I5 + I6" data-fmt="php" readonly></td>
-      <td></td><td></td><td></td>
-    </tr>
-
-    <!-- Row 8: Delta / a_Delta -->
-    <tr>
-      <td></td><td></td><td></td><td></td><td></td>
-      <td class="label-right">Delta</td>
-      <td><input id="G8" class="num" type="text" data-formula="C2 - G7" data-fmt="php" readonly></td>
-      <td class="label-right">A_Delta</td>
-      <td><input id="I8" class="num" type="text" data-formula="C2 - I7" data-fmt="php" readonly></td>
-      <td></td><td></td><td></td>
-    </tr>
-  </tbody>
-</table>
-
+<div class="sticky">
+  <div class="bp-row"><span class="bp-lbl">Buying Power</span><div class="bp-box"><input id="C2" class="num" type="text" inputmode="decimal" data-dec="2" value="70000.00"></div></div>
+  <div class="sum-grid"><div class="s-box"><span class="s-lbl">Adj Total</span><input id="TOT_I" type="text" readonly></div><div class="s-box"><span class="s-lbl">Adj Delta</span><input id="DEL_I" type="text" readonly></div></div>
+</div>
+<div id="cards"></div>
+<button type="button" class="add-btn" onclick="addCard()">+ Add Stock</button>
 <script>
-const STORAGE_KEY = 'reit_sheet_saved_v1';
-function parseNum(el) {
-  if (!el) return 0;
-  if (el.dataset && el.dataset.raw !== undefined) return parseFloat(el.dataset.raw) || 0;
-  return parseFloat(String(el.value).replace(/[^0-9.-]/g, '')) || 0;
+const SK = 'reit_sheet_saved_v1', RK = 'reit_rows_v1', OK = 'reit_order_v1';
+const DEFAULTS = [{ r: 4, n: 'MREIT', p: '51.00', l: '100', pr: '13.48', a: '1400' }, { r: 5, n: 'AREIT', p: '28.00', l: '100', pr: '32.50', a: '300' }, { r: 6, n: 'RCR', p: '21.00', l: '100', pr: '5.91', a: '1300' }, { r: 3, n: 'CREIT', p: '0.00', l: '1000', pr: '2.77', a: '0' }];
+const box = document.getElementById('cards');
+function cardHTML(d, extra) {
+  return `<div class="card" data-r="${d.r}"><div class="c-top"><div class="mv-grp"><button type="button" class="mv-btn" onclick="mv(${d.r},-1)">▲</button><button type="button" class="mv-btn" onclick="mv(${d.r},1)">▼</button></div><input id="A${d.r}" class="name-in" type="text" placeholder="Stock Name" value="${d.n}">${extra ? `<button type="button" class="del-btn" onclick="delCard(${d.r})">×</button>` : ''}<div class="pct-box"><input id="B${d.r}" class="num" type="text" inputmode="decimal" data-dec="2" value="${d.p}"><span>%</span></div></div><div class="base-row"><div class="e-box"><span class="lbl">Price</span><input id="E${d.r}" class="num" type="text" inputmode="decimal" data-dec="2" value="${d.pr}"></div><div class="e-box"><span class="lbl">Lot</span><input id="D${d.r}" class="num" type="text" inputmode="numeric" value="${d.l}"></div><div class="ro-box"><span class="lbl">Alloc</span><input id="C${d.r}" class="num" type="text" readonly></div></div><div class="cmp-grid"><div class="cmp-col"><span class="cmp-title">Approximated</span><div class="cmp-line"><span>Lot</span><input id="F${d.r}" class="val" type="text" readonly></div><div class="cmp-line"><span>Price</span><input id="G${d.r}" class="val" type="text" readonly></div></div><div class="cmp-col adj"><span class="cmp-title">Adjusted</span><div class="cmp-line"><span>Lot</span><div class="cmp-in-wrap"><input id="H${d.r}" class="num" type="text" inputmode="numeric" value="${d.a}"></div></div><div class="cmp-line"><span>Price</span><input id="I${d.r}" class="val" type="text" readonly></div></div><div class="nd-box"><div><span class="lbl">New %</span><input id="J${d.r}" class="ctr" type="text" readonly></div><div><span class="lbl">Diff</span><input id="K${d.r}" class="ctr" type="text" readonly></div></div><div class="buyat-box"><span>Buy-At</span><div class="ba-r"><input id="L${d.r}" type="text" readonly><div class="ba-b"><button type="button" onclick="step(${d.r},0.01)">▲</button><button type="button" onclick="step(${d.r},-0.01)">▼</button></div></div></div></div></div>`;
 }
-function formatCell(cell, val) {
-  const fmt = cell.dataset.fmt;
-  if (fmt === 'php') return 'PHP ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (fmt === 'pct') return val.toFixed(2) + '%';
-  if (fmt === 'dec') return val.toFixed(2);
-  return Math.round(val);
+box.innerHTML = DEFAULTS.map(d => cardHTML(d, false)).join('');
+function pNum(el) { return !el ? 0 : (parseFloat(String(el.value).replace(/[^0-9.-]/g, '')) || 0); }
+function fmtPHP(v) { return 'PHP ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function mv(r, dir) { const c = box.querySelector('[data-r="' + r + '"]'); if (!c) return; if (dir < 0 && c.previousElementSibling) box.insertBefore(c, c.previousElementSibling); else if (dir > 0 && c.nextElementSibling) box.insertBefore(c.nextElementSibling, c); save(); }
+function addCard(id) { const r = id || (Math.max(6, ...[...box.children].map(c => +c.dataset.r)) + 1); box.insertAdjacentHTML('beforeend', cardHTML({ r, n: '', p: '0.00', l: '100', pr: '0.00', a: '0' }, true)); calc(); save(); }
+function delCard(r) { const c = box.querySelector('[data-r="' + r + '"]'); if (c) c.remove(); calc(); save(); }
+function step(r, d) { const el = document.getElementById('L' + r); const v = Math.max(0, +(pNum(el) + d).toFixed(2)); el.dataset.manual = '1'; el.value = v.toFixed(2); save(); }
+function save() { const d = {}; document.querySelectorAll('input:not([readonly])').forEach(i => { if (i.id) d[i.id] = i.value; }); document.querySelectorAll('[data-manual="1"]').forEach(i => { d[i.id + '_m'] = i.value; }); const order = [...box.children].map(c => +c.dataset.r), extra = order.filter(r => r > 6); try { localStorage.setItem(SK, JSON.stringify(d)); localStorage.setItem(RK, JSON.stringify(extra)); localStorage.setItem(OK, JSON.stringify(order)); } catch (e) {} }
+function load() { try { const extra = JSON.parse(localStorage.getItem(RK) || '[]'); extra.forEach(r => addCard(r)); const order = JSON.parse(localStorage.getItem(OK) || 'null'); if (Array.isArray(order)) order.forEach(r => { const c = box.querySelector('[data-r="' + r + '"]'); if (c) box.appendChild(c); }); const d = JSON.parse(localStorage.getItem(SK) || 'null'); if (d) Object.keys(d).forEach(k => { const el = document.getElementById(k.replace('_m', '')); if (!el) return; if (k.endsWith('_m')) { el.dataset.manual = '1'; el.value = d[k]; } else if (!el.readOnly) el.value = d[k]; }); } catch (e) {} }
+function calc() {
+  const bp = pNum(document.getElementById('C2')); let totI = 0;
+  [...box.children].forEach(c => {
+    const r = c.dataset.r, pct = pNum(document.getElementById('B' + r)), lot = pNum(document.getElementById('D' + r)), pr = pNum(document.getElementById('E' + r)), adj = pNum(document.getElementById('H' + r));
+    const alloc = bp * (pct / 100), appLot = (pr > 0 && lot > 0) ? Math.floor(alloc / (pr * lot)) * lot : 0, adjPr = adj * pr, newPct = bp > 0 ? (adjPr / bp) * 100 : 0;
+    totI += adjPr;
+    document.getElementById('C' + r).value = fmtPHP(alloc); document.getElementById('F' + r).value = Math.round(appLot); document.getElementById('G' + r).value = fmtPHP(appLot * pr);
+    document.getElementById('I' + r).value = fmtPHP(adjPr); document.getElementById('J' + r).value = newPct.toFixed(2) + '%'; document.getElementById('K' + r).value = (newPct - pct).toFixed(2) + '%';
+    const ba = document.getElementById('L' + r); if (ba.dataset.manual !== '1') ba.value = Math.max(0, pr - 0.02).toFixed(2);
+  });
+  document.getElementById('TOT_I').value = fmtPHP(totI); document.getElementById('DEL_I').value = fmtPHP(bp - totI);
 }
-function formatDecimalInput(el) {
-  if (el && el.dataset && el.dataset.dec) {
-    const num = parseFloat(String(el.value).replace(/[^0-9.-]/g, ''));
-    el.value = isNaN(num) ? '0.00' : num.toFixed(parseInt(el.dataset.dec, 10));
-  }
-}
-function saveValues() {
-  const data = {};
-  document.querySelectorAll('input:not([readonly])').forEach(inp => { if (inp.id) data[inp.id] = inp.value; });
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-}
-function loadValues() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const data = JSON.parse(saved);
-      Object.keys(data).forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.readOnly) el.value = data[id];
-      });
-    }
-  } catch (e) {}
-}
-function calculateAll() {
-  const formulaCells = document.querySelectorAll('[data-formula]');
-  for (let pass = 0; pass < 3; pass++) {
-    formulaCells.forEach(cell => {
-      const expression = cell.dataset.formula.replace(/\b[A-L][1-8]\b/g, ref => parseNum(document.getElementById(ref)));
-      const result = new Function('return ' + expression)();
-      cell.dataset.raw = result;
-      cell.value = formatCell(cell, result);
-    });
-  }
-}
-document.addEventListener('input', () => { calculateAll(); saveValues(); });
-document.addEventListener('focusout', e => { formatDecimalInput(e.target); calculateAll(); saveValues(); });
-loadValues();
-calculateAll();
+document.addEventListener('input', e => { if (/^E\d+$/.test(e.target.id)) delete document.getElementById('L' + e.target.id.slice(1)).dataset.manual; calc(); save(); });
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.dec) { const n = parseFloat(String(e.target.value).replace(/[^0-9.-]/g, '')); e.target.value = isNaN(n) ? '0.00' : n.toFixed(2); } calc(); save(); });
+load(); calc();
 </script>
 </body>
 </html>
+
